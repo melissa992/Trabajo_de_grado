@@ -1,0 +1,6 @@
+torch
+gymnasium
+sequence-simulator
+pyserial
+matplotlib
+numpy

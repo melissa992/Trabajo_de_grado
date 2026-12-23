@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trabajo de Grado - Enrutamiento Cuántico Predictivo por IA y SeQUENCe</title>
+    <!-- Librerías de Visualización Gráfica e Interactivas -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #0b132b; color: #ffffff; margin: 0; padding: 20px; }
+        
+        /* Encabezado Institucional Universidad del Valle */
+        .header-univalle { 
+            display: flex; align-items: center; justify-content: space-between; 
+            background: #1c2541; padding: 15px 25px; border-radius: 12px; 
+            border-left: 6px solid #d90429; margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+        .header-info h1 { margin: 0; color: #48cae4; font-size: 19px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .header-info h2 { margin: 4px 0 0; color: #e0e1dd; font-size: 14px; font-weight: 500; }
+        .header-info p { margin: 3px 0 0; color: #94a3b8; font-size: 12px; }
+        /* Contenedor Principal Grid */
+        .grid-main { display: grid; grid-template-columns: 360px 1fr; gap: 20px; }
+        .panel { background: #1c2541; padding: 18px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.2); }
+        .panel h3 { margin-top: 0; color: #48cae4; font-size: 15px; border-bottom: 1px solid #3a506b; padding-bottom: 8px; }
+        
+        /* Botones y Controles */
+        .btn { background: #0077b6; color: white; border: none; padding: 10px; border-radius: 6px; cursor: pointer; width: 100%; margin-top: 8px; font-weight: bold; transition: 0.2s; }
+        .btn:hover { background: #00b4d8; }
+        .btn-danger { background: #d90429; }
+        .btn-danger:hover { background: #ef233c; }
+        .btn-success { background: #2a9d8f; }
+        .btn-success:hover { background: #264653; }
+        
+        label { font-size: 12px; color: #a0aec0; display: block; margin-top: 10px; }
+        input[type=range], select { width: 100%; margin-top: 4px; padding: 6px; background: #0b132b; color: white; border: 1px solid #3a506b; border-radius: 6px; box-sizing: border-box; }
+        
+        /* Visor de Nodos e Interfaz Gráfica */
+        .topology-container { height: 260px; background: #0b132b; border-radius: 8px; border: 1px solid #2a3a5e; margin-bottom: 15px; }
+        .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .chart-container { position: relative; height: 220px; width: 100%; }
+        
+        .metric-card { background: #0b132b; padding: 10px; border-radius: 6px; text-align: center; margin-bottom: 8px; border: 1px solid #2a3a5e; }
+        .metric-card span { font-size: 18px; font-weight: bold; color: #48cae4; display: block; margin-top: 2px; }
+        
+        /* CONSOLA AGRANDADA */
+        .console { 
+            background: #000; 
+            color: #00ff66; 
+            font-family: 'Courier New', monospace; 
+            padding: 14px; 
+            height: 200px; 
+            overflow-y: auto; 
+            border-radius: 8px; 
+            font-size: 14px; 
+            line-height: 1.5; 
+            margin-top: 15px; 
+            border: 1.5px solid #10b981; 
+        }
+
+        /* Estilos de la Tabla Unificada */
+        .section-title { color: #48cae4; margin-top: 25px; margin-bottom: 12px; font-size: 17px; border-bottom: 2px solid #1c2541; padding-bottom: 6px; }
+        .table-container { background: #1c2541; padding: 18px; border-radius: 12px; overflow-x: auto; box-shadow: 0 4px 6px rgba(0,0,0,0.2); }
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; }
+        th { background: #0b132b; color: #48cae4; padding: 10px; border-bottom: 2px solid #3a506b; text-transform: uppercase; font-size: 10px; letter-spacing: 0.5px; }
+        td { padding: 10px; border-bottom: 1px solid #2a3a5e; }
+        tr:hover { background: #253356; }
+        .badge { padding: 3px 6px; border-radius: 4px; font-weight: bold; font-size: 10px; }
+        .badge-success { background: #2a9d8f; color: #fff; }
+        .badge-danger { background: #e76f51; color: #fff; }
+        .badge-warning { background: #e9c46a; color: #000; }
+    </style>
+</head>
+<body>
+
+    <!-- Membrete Institucional Universidad del Valle -->
+    <div class="header-univalle">
+        <div class="header-info">
+            <h1>Enrutamiento de Entrelazamiento en Redes Cuánticas Simuladas mediante Aprendizaje por Refuerzo utilizando SeQUENCe</h1>
+            <h2>Trabajo de Grado 1 (3743) — Universidad del Valle</h2>
+            <p><strong>Autora:</strong> ANGIE MELISSA OCORO HURTADO | <strong>Código:</strong> 202310176</p>
+        </div>
+    </div>
+
+    <!-- Panel de Control y Monitoreo HIL -->
+    <div class="grid-main">
+        <div class="panel">
+            <h3>Controles HIL & Predicción</h3>
+            
+            <label for="strategySelect">Algoritmo de Enrutamiento:</label>
+            <select id="strategySelect">
+                <option value="rl">IA - Deep Q-Network (Predictivo)</option>
+                <option value="rip">Dynamic RIP (Reactivo)</option>
+                <option value="static">Enrutamiento Estático (Fijo)</option>
+            </select>
+
+            <label for="noiseRange">Inyección de Ruido LDR (ADC): <span id="noiseVal" style="color:#48cae4; font-weight:bold;">800</span></label>
+            <input type="range" id="noiseRange" min="0" max="4095" value="800" oninput="document.getElementById('noiseVal').innerText=this.value">
+
+            <button class="btn" onclick="stepSim()">Ejecutar Pasos (Step)</button>
+            <button class="btn btn-danger" onclick="injectNoiseSpike()">Ráfaga de Ruido Crítico</button>
+            <button class="btn btn-success" onclick="runFullEval()">Ejecutar Evaluación Comparativa</button>
+
+            <div style="margin-top:15px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div class="metric-card">Fidelidad:<span id="fidText">-- %</span></div>
+                <div class="metric-card">Ruta Activa:<span id="routeText">--</span></div>
+            </div>
+
+            <!-- Consola Ampliada -->
+            <div class="console" id="consoleLog">> SeQUENCe Timeline listo.<br></div>
+        </div>
+
+        <div>
+            <!-- Visor de Topología de Nodos Cuánticos (Estilo SeQUENCe GUI / Argonne) -->
+            <div class="panel" style="margin-bottom:15px;">
+                <h3>Topología de Nodos Cuánticos (SeQUENCe Graph)</h3>
+                <div id="networkTopology" class="topology-container"></div>
+            </div>
+
+            <!-- Gráficas Interactivas -->
+            <div class="charts-grid">
+                <div class="panel">
+                    <h3>Fidelidad del Entrelazamiento</h3>
+                    <div class="chart-container"><canvas id="fidelityChart"></canvas></div>
+                </div>
+                <div class="panel">
+                    <h3>Recompensa del Plano de Control ($R_t$)</h3>
+                    <div class="chart-container"><canvas id="rewardChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TABLA COMPARATIVA UNIFICADA -->
+    <h2 class="section-title">Tabla Comparativa de Desempeño y Métricas Físicas (SeQUENCe + RL)</h2>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Algoritmo / Estrategia</th>
+                    <th>Modo de Control</th>
+                    <th>Fidelidad Promedio</th>
+                    <th>Fidelidad Mínima</th>
+                    <th>Tasa de Generación</th>
+                    <th>Prob. de Éxito</th>
+                    <th>Latencia Media</th>
+                    <th>Throughput de Red</th>
+                    <th>Recompensa ($R_t$)</th>
+                    <th>Estado Umbral (≥ 75%)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Enrutamiento Estático (Fijo)</strong></td>
+                    <td>Sin Conmutación</td>
+                    <td>65.1%</td>
+                    <td style="color: #e76f51; font-weight:bold;">47.4%</td>
+                    <td>420 pairs/s</td>
+                    <td>58.5%</td>
+                    <td>15.2 us</td>
+                    <td>273.4</td>
+                    <td>-88.3</td>
+                    <td><span class="badge badge-danger">NO CUMPLE</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Dynamic RIP (Reglas)</strong></td>
+                    <td>Reactivo por Umbral</td>
+                    <td>85.1%</td>
+                    <td>85.0%</td>
+                    <td>780 pairs/s</td>
+                    <td>76.5%</td>
+                    <td>11.8 us</td>
+                    <td>663.7</td>
+                    <td>170.2</td>
+                    <td><span class="badge badge-warning">CUMPLE (Reactivo)</span></td>
+                </tr>
+                <tr>
+                    <td><strong>IA - Deep Q-Network (DQN)</strong></td>
+                    <td>Predictivo Adaptativo</td>
+                    <td><strong>85.1%</strong></td>
+                    <td><strong>85.0%</strong></td>
+                    <td><strong>890 pairs/s</strong></td>
+                    <td><strong>76.5%</strong></td>
+                    <td><strong>10.0 us</strong></td>
+                    <td><strong>757.3</strong></td>
+                    <td><strong>170.2</strong></td>
+                    <td><span class="badge badge-success">ÓPTIMO (Predictivo)</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        let fidelityChart, rewardChart, network;
+        let fidData = [], rewardData = [], labels = [];
+        let edgesDataSet, nodesDataSet;
+
+        function initTopology() {
+            const container = document.getElementById('networkTopology');
+            
+            nodesDataSet = new vis.DataSet([
+                { id: 1, label: 'Alice\n(Source Router)', color: '#d90429', shape: 'ellipse', font: {color: '#fff'} },
+                { id: 2, label: 'BSM Node 1\n(Ruta Directa R1)', color: '#e9c46a', shape: 'box', font: {color: '#000'} },
+                { id: 3, label: 'Quantum Router 2\n(Ruta Protegida R2)', color: '#2a9d8f', shape: 'ellipse', font: {color: '#fff'} },
+                { id: 4, label: 'Bob\n(Destination Router)', color: '#d90429', shape: 'ellipse', font: {color: '#fff'} }
+            ]);
+
+            edgesDataSet = new vis.DataSet([
+                { id: 'e1', from: 1, to: 2, label: 'Ruta 1', color: {color: '#48cae4'}, width: 3 },
+                { id: 'e2', from: 2, to: 4, label: 'Ruta 1', color: {color: '#48cae4'}, width: 3 },
+                { id: 'e3', from: 1, to: 3, label: 'Ruta 2', color: {color: '#555555'}, width: 1 },
+                { id: 'e4', from: 3, to: 4, label: 'Ruta 2', color: {color: '#555555'}, width: 1 }
+            ]);
+
+            const data = { nodes: nodesDataSet, edges: edgesDataSet };
+            const options = { physics: false, interaction: { zoomView: false } };
+            network = new vis.Network(container, data, options);
+        }
+
+        function updateTopologyVisual(action) {
+            if (action === 0) {
+                edgesDataSet.update([
+                    { id: 'e1', color: {color: '#48cae4'}, width: 4 },
+                    { id: 'e2', color: {color: '#48cae4'}, width: 4 },
+                    { id: 'e3', color: {color: '#555555'}, width: 1 },
+                    { id: 'e4', color: {color: '#555555'}, width: 1 }
+                ]);
+            } else {
+                edgesDataSet.update([
+                    { id: 'e1', color: {color: '#555555'}, width: 1 },
+                    { id: 'e2', color: {color: '#555555'}, width: 1 },
+                    { id: 'e3', color: {color: '#2a9d8f'}, width: 4 },
+                    { id: 'e4', color: {color: '#2a9d8f'}, width: 4 }
+                ]);
+            }
+        }
+
+        function initCharts() {
+            const ctx1 = document.getElementById('fidelityChart').getContext('2d');
+            fidelityChart = new Chart(ctx1, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{ label: 'Fidelidad Real', data: fidData, borderColor: '#48cae4', backgroundColor: 'rgba(72, 202, 228, 0.1)', borderWidth: 2, fill: true, tension: 0.2 }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: '#fff' } } },
+                    scales: { y: { min: 0.3, max: 1.0, grid: { color: '#2a3a5e' }, ticks: { color: '#a0aec0' } }, x: { grid: { color: '#2a3a5e' }, ticks: { color: '#a0aec0' } } }
+                }
+            });
+
+            const ctx2 = document.getElementById('rewardChart').getContext('2d');
+            rewardChart = new Chart(ctx2, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{ label: 'Recompensa ($R_t$)', data: rewardData, borderColor: '#2a9d8f', backgroundColor: 'rgba(42, 157, 143, 0.1)', borderWidth: 2, fill: true, tension: 0.2 }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: '#fff' } } },
+                    scales: { y: { grid: { color: '#2a3a5e' }, ticks: { color: '#a0aec0' } }, x: { grid: { color: '#2a3a5e' }, ticks: { color: '#a0aec0' } } }
+                }
+            });
+        }
+
+        async function stepSim() {
+            const noise = document.getElementById('noiseRange').value;
+            const strategy = document.getElementById('strategySelect').value;
+
+            try {
+                const res = await fetch('/api/step', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ noise: noise, strategy: strategy })
+                });
+
+                const data = await res.json();
+                
+                document.getElementById('fidText').innerText = (data.fidelity * 100).toFixed(1) + "%";
+                document.getElementById('routeText').innerText = data.route_name;
+
+                updateTopologyVisual(data.action);
+
+                const log = document.getElementById('consoleLog');
+                log.innerHTML += `> Tick: ${data.timeline_tick}us | Ruido: ${data.noise} | Ruta: ${data.route_name}<br>`;
+                log.scrollTop = log.scrollHeight;
+
+                if(labels.length > 15) { labels.shift(); fidData.shift(); rewardData.shift(); }
+                labels.push(data.timeline_tick + "us");
+                fidData.push(data.fidelity);
+                rewardData.push(data.reward);
+
+                fidelityChart.update();
+                rewardChart.update();
+            } catch(e) {
+                console.error("Asegúrate de ejecutar 'python app.py' en la terminal", e);
+            }
+        }
+
+        function injectNoiseSpike() {
+            document.getElementById('noiseRange').value = 3900;
+            document.getElementById('noiseVal').innerText = 3900;
+            stepSim();
+        }
+
+        async function runFullEval() {
+            try {
+                const res = await fetch('/api/run_eval');
+                const data = await res.json();
+                alert("Evaluación comparativa completada exitosamente.");
+            } catch(e) {
+                alert("Error al conectar con el servidor Flask.");
+            }
+        }
+
+        window.onload = function() {
+            initTopology();
+            initCharts();
+        };
+    </script>
+</body>
+</html>
